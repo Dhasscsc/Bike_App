@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>வாகன மைலேஜ்</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="மைலேஜ்">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f1f5f4;--card:#fff;--tx:#17212b;--mut:#64748b;--pri:#0f766e;--ok:#16a34a;--bad:#dc2626;--bd:#d9e2e0}
+*{box-sizing:border-box;font-family:'Noto Sans Tamil',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);padding-bottom:70px}
+header{background:var(--pri);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}#sync{font-size:12px;opacity:.9}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--bd);z-index:5}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;font-size:14px;color:var(--mut)}
+.tabs button.on{color:var(--pri);font-weight:700;border-top:3px solid var(--pri)}
+.page{display:none;padding:12px}.page.on{display:block}
+.card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font-size:15px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button{flex:1;min-width:90px;padding:10px 6px;border-radius:10px;border:2px solid var(--bd);background:#fff;font-size:14px;font-weight:600}
+.pills button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn{padding:11px 14px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-size:15px;font-weight:600}
+.btn.g{background:#475569}.btn.s{background:#16a34a}
+.btn.full{width:100%;margin-top:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts .btn{flex:1;min-width:110px}
+.hint{font-size:12px;color:var(--mut);margin-top:4px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.chk input{width:auto}
+.vc{border-left:5px solid var(--pri)}
+.vc h3{margin:0 0 6px;font-size:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.g3 div{background:#f0f7f6;border-radius:8px;padding:8px 4px}.g3 small{display:block;font-size:11px;color:var(--mut)}.g3 b{font-size:15px}
+.item{padding:10px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px}
+.item:last-child{border:0}.item .t{font-size:12px;color:var(--mut)}
+.badge{display:inline-block;background:#dcfce7;color:#166534;border-radius:8px;padding:2px 8px;font-weight:700;font-size:13px}
+.badge.n{background:#f1f5f9;color:var(--mut)}
+.x{font-size:12px;background:none;border:0;padding:2px 6px 2px 0;color:var(--bad)}.x.e{color:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid var(--bd);padding:5px;text-align:left}th{background:#e6f4f1}
+td.n,th.n{text-align:right}
+.bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin:8px 0}
+.bars div{flex:1;background:var(--pri);border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.bars span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--tx)}
+.empty{text-align:center;color:var(--mut);padding:18px}
+@media print{header,.tabs,.noprint{display:none!important}.page{display:none!important}#rep{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><h1>⛽ வாகன மைலேஜ்</h1><div id="sync">உள்ளூர் சேமிப்பு</div></header>
+
+<div class="page on" id="p1">
+  <div class="card">
+    <label style="margin-top:0">வாகனம்</label>
+    <div class="pills" id="vp"></div>
+    <div class="hint" id="lastInfo"></div>
+    <div class="row">
+      <div><label>தேதி</label><input type="date" id="dt"></div>
+      <div><label>நேரம்</label><input type="time" id="tm"></div>
+    </div>
+    <label>பங்க்</label>
+    <div class="pills" id="pp"></div>
+    <input id="pOther" placeholder="பங்க் பெயர்" style="display:none;margin-top:8px">
+    <div class="row">
+      <div><label>தொகை (₹)</label><input type="number" id="amt" inputmode="decimal" placeholder="0" oninput="calcAuto('amt')"></div>
+      <div><label>லிட்டர்</label><input type="number" id="ltr" inputmode="decimal" placeholder="0" oninput="calcAuto('ltr')"></div>
+    </div>
+    <label>லிட்டர் விலை (₹) <span style="font-size:11px">— தொகை மட்டும் போட்டால் இது தேவை</span></label>
+    <input type="number" id="rate" inputmode="decimal" placeholder="0" oninput="calcAuto('rate')">
+    <div class="hint" id="calcInfo"></div>
+    <label>போடும்போது ரீடிங் (கி.மீ)</label>
+    <input type="number" id="odo" inputmode="numeric" placeholder="0">
+    <label class="chk"><input type="checkbox" id="full" checked> டேங்க் ஃபுல் செய்தேன் (மைலேஜ் கணக்கிட)</label>
+    <label>குறிப்பு</label><input id="note" placeholder="விருப்பம்">
+    <button class="btn full" id="saveBtn" onclick="save()">சேமி</button>
+    <button class="btn g full" id="cancelBtn" style="display:none" onclick="resetForm()">திருத்தம் ரத்து</button>
+  </div>
+</div>
+
+<div class="page" id="p2">
+  <div class="card"><label style="margin-top:0">வாகனம்</label><select id="hv" onchange="renderHist()"></select></div>
+  <div class="card" id="hist"></div>
+</div>
+
+<div class="page" id="p3">
+  <div id="vsum"></div>
+  <div class="card noprint">
+    <b>📊 ரிபோர்ட்</b>
+    <label>வாகனம்</label><select id="rv"></select>
+    <div class="row"><div><label>முதல்</label><input type="date" id="rFrom"></div><div><label>வரை</label><input type="date" id="rTo"></div></div>
+    <div class="acts">
+      <button class="btn" onclick="renderReport()">ரிபோர்ட் காட்டு</button>
+      <button class="btn g" onclick="quick(30)">30 நாள்</button>
+      <button class="btn g" onclick="quick(90)">90 நாள்</button>
+      <button class="btn g" onclick="quick(0)">அனைத்தும்</button>
+    </div>
+  </div>
+  <div id="rep"></div>
+  <div class="acts noprint">
+    <button class="btn s" onclick="waShare()">WhatsApp</button>
+    <button class="btn" onclick="window.print()">🖨 பிரிண்ட்</button>
+    <button class="btn g" onclick="csv()">CSV</button>
+  </div>
+</div>
+
+<div class="page" id="p4">
+  <div class="card"><b>🚗 வாகனங்கள்</b><div id="vedit"></div>
+    <button class="btn full" onclick="saveVeh()">வாகன பெயர்களை சேமி</button></div>
+  <div class="card">
+    <b>☁ Google Sheet ஒத்திசைவு</b>
+    <label>Apps Script Web App URL</label><input id="gas" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="acts"><button class="btn" onclick="saveUrl()">URL சேமி</button><button class="btn s" onclick="pushNow()">⬆ அனுப்பு</button><button class="btn g" onclick="pullNow()">⬇ பெறு</button></div>
+    <div class="hint">"பெறு" என்றால் Sheet தரவு இந்த மொபைலில் மாற்றப்படும்.</div>
+  </div>
+  <div class="card"><b>💾 காப்பு</b>
+    <div class="acts"><button class="btn" onclick="exportJ()">JSON Export</button><button class="btn g" onclick="document.getElementById('imp').click()">JSON Import</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importJ(this)"></div></div>
+</div>
+
+<nav class="tabs">
+  <button class="on" onclick="tab(1,this)">⛽ பதிவு</button>
+  <button onclick="tab(2,this)">📋 வரலாறு</button>
+  <button onclick="tab(3,this)">📊 மைலேஜ்</button>
+  <button onclick="tab(4,this)">⚙ அமைப்பு</button>
+</nav>
+
+<script>
+const K='mileage_v1',PUMPS=['IOC','BPC','HP','Other'],ICONS=['🏍','🚗','🛺','🚚','🛵'];
+let S=load(),cur=null,pump='IOC',editId=null,syncT=null,RL=[];
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.recs)return d}catch(e){}
+ return{vehicles:[{id:'v1',name:'வாகனம் 1',ic:'🏍'},{id:'v2',name:'வாகனம் 2',ic:'🚗'},{id:'v3',name:'வாகனம் 3',ic:'🛺'}],recs:[],url:'https://script.google.com/macros/s/AKfycbxgw0hxZpU63MfcW5ucFStYM-UYG_5LeS1xNvRnGgAAKLzmDjhqNEnL17W8vBoIOBIZyQ/exec',lastV:'v1'}}
+function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dmy=s=>{const p=s.split('-');return p[2]+'-'+p[1]+'-'+p[0]};
+const t12=t=>{let[h,m]=t.split(':').map(Number);const a=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(m)+' '+a};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r2=n=>Math.round(n*100)/100,fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const vn=id=>{const v=S.vehicles.find(x=>x.id==id);return v?v.ic+' '+v.name:'-'};
+
+function tab(n,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$('p'+n).classList.add('on');
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ if(n==2)renderHist();if(n==3){renderVsum();if(!$('rFrom').value)quick(0)}}
+function renderPills(){
+ $('vp').innerHTML=S.vehicles.map(v=>`<button class="${v.id==cur?'on':''}" onclick="pickV('${v.id}')">${v.ic} ${esc(v.name)}</button>`).join('');
+ $('pp').innerHTML=PUMPS.map(p=>`<button class="${p==pump?'on':''}" onclick="pickP('${p}')">${p}</button>`).join('');
+ $('pOther').style.display=pump=='Other'?'block':'none'}
+function pickV(id){cur=id;S.lastV=id;persist();renderPills();lastInfo()}
+function pickP(p){pump=p;renderPills()}
+function sortedV(id){return S.recs.filter(r=>r.vid==id).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.odo-b.odo)}
+function lastInfo(){const L=sortedV(cur);const l=L[L.length-1];
+ $('lastInfo').textContent=l?`கடைசி பதிவு: ${dmy(l.date)} • ரீடிங் ${l.odo} கி.மீ`:'இந்த வாகனத்துக்கு முதல் பதிவு'}
+function calcAuto(src){const a=parseFloat($('amt').value),l=parseFloat($('ltr').value),r=parseFloat($('rate').value);let m='';
+ if(a>0&&l>0)m='விலை/லிட்டர் ≈ ₹'+r2(a/l);
+ else if(a>0&&r>0)m='லிட்டர் ≈ '+r2(a/r);
+ else if(l>0&&r>0)m='தொகை ≈ ₹'+r2(l*r);
+ $('calcInfo').textContent=m}
+function resetForm(){editId=null;['amt','ltr','odo','note'].forEach(i=>$(i).value='');$('pOther').value='';
+ const L=S.recs.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));$('rate').value=L[0]&&L[0].rate?L[0].rate:'';
+ $('dt').value=today();$('tm').value=nowT();$('full').checked=true;$('calcInfo').textContent='';
+ $('saveBtn').textContent='சேமி';$('cancelBtn').style.display='none';pump='IOC';renderPills();lastInfo()}
+function save(){
+ let a=parseFloat($('amt').value)||0,l=parseFloat($('ltr').value)||0,r=parseFloat($('rate').value)||0;
+ const odo=parseFloat($('odo').value);
+ if(!a&&!l){alert('தொகை அல்லது லிட்டர் உள்ளிடவும்');return}
+ if(!odo){alert('ரீடிங் உள்ளிடவும்');return}
+ if(a&&l)r=a/l;else if(a&&r)l=a/r;else if(l&&r)a=l*r;
+ if(!l){alert('லிட்டர் கணக்கிட "லிட்டர் விலை" உள்ளிடவும்');return}
+ const prev=sortedV(cur).filter(x=>x.id!=editId).pop();
+ if(prev&&odo<prev.odo&&!confirm('ரீடிங் ('+odo+') கடைசி ரீடிங்கை ('+prev.odo+') விட குறைவு. தொடரவா?'))return;
+ const rec={id:editId||('f'+Date.now()),vid:cur,date:$('dt').value||today(),time:$('tm').value||nowT(),
+  pump:pump=='Other'?($('pOther').value.trim()||'Other'):pump,amt:r2(a),ltr:r2(l),rate:r2(r),odo,full:$('full').checked,note:$('note').value.trim()};
+ if(editId)S.recs=S.recs.map(x=>x.id==editId?rec:x);else S.recs.push(rec);
+ persist();resetForm();autoPush();alert('சேமிக்கப்பட்டது ✅')}
+
+function enrich(id){const L=sortedV(id);return L.map((r,i)=>{const p=L[i-1];let km=0,mil=null;
+ if(p){km=r.odo-p.odo;if(km>0&&r.full&&r.ltr>0)mil=km/r.ltr}return Object.assign({},r,{km,mil})})}
+function renderHist(){
+ $('hv').innerHTML='<option value="">அனைத்து வாகனம்</option>'+S.vehicles.map(v=>`<option value="${v.id}">${v.ic} ${esc(v.name)}</option>`).join('');
+ if(window._hv)$('hv').value=window._hv;
+ const f=$('hv').value;window._hv=f;let L=[];
+ (f?[f]:S.vehicles.map(v=>v.id)).forEach(id=>L=L.concat(enrich(id)));
+ L.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ $('hist').innerHTML=L.length?L.map(r=>`<div class="item"><div><b>${vn(r.vid)}</b> • ${esc(r.pump)}
+ <div class="t">${dmy(r.date)} • ${t12(r.time)} • ரீடிங் ${r.odo}${r.km>0?' (+'+r.km+' கி.மீ)':''}${r.full?'':' • பகுதி'}</div>
+ <div class="t">${r.ltr} லி • ${fmt(r.amt)} • ₹${r.rate}/லி${r.note?' • '+esc(r.note):''}</div>
+ <button class="x e" onclick="edit('${r.id}')">✏ திருத்து</button><button class="x" onclick="del('${r.id}')">🗑 நீக்கு</button></div>
+ <div style="text-align:right">${r.mil?`<span class="badge">${r2(r.mil)}</span><div class="t">கி.மீ/லி</div>`:'<span class="badge n">—</span>'}</div></div>`).join(''):'<div class="empty">பதிவுகள் இல்லை</div>'}
+function del(id){if(!confirm('நீக்கலாமா?'))return;S.recs=S.recs.filter(r=>r.id!=id);persist();renderHist();autoPush()}
+function edit(id){const r=S.recs.find(x=>x.id==id);if(!r)return;editId=id;cur=r.vid;
+ pump=PUMPS.includes(r.pump)?r.pump:'Other';renderPills();if(pump=='Other')$('pOther').value=r.pump;
+ $('dt').value=r.date;$('tm').value=r.time;$('amt').value=r.amt;$('ltr').value=r.ltr;$('rate').value=r.rate;$('odo').value=r.odo;
+ $('full').checked=r.full;$('note').value=r.note;lastInfo();$('saveBtn').textContent='புதுப்பி';$('cancelBtn').style.display='block';
+ tab(1,document.querySelector('.tabs button'))}
+
+function stats(list){const m=list.filter(r=>r.mil);const km=m.reduce((s,r)=>s+r.km,0),ml=m.reduce((s,r)=>s+r.ltr,0),mc=m.reduce((s,r)=>s+r.amt,0);
+ return{avg:ml?km/ml:0,cpk:km?mc/km:0,km,n:m.length,best:m.length?Math.max(...m.map(r=>r.mil)):0,worst:m.length?Math.min(...m.map(r=>r.mil)):0,
+  ltr:list.reduce((s,r)=>s+r.ltr,0),amt:list.reduce((s,r)=>s+r.amt,0),last:m.length?m[m.length-1].mil:0}}
+function renderVsum(){$('vsum').innerHTML=S.vehicles.map(v=>{const L=enrich(v.id),s=stats(L),l=L[L.length-1];
+ return`<div class="card vc"><h3>${v.ic} ${esc(v.name)}</h3><div class="g3">
+ <div><small>சராசரி மைலேஜ்</small><b>${s.avg?r2(s.avg):'—'}</b></div><div><small>கடைசி மைலேஜ்</small><b>${s.last?r2(s.last):'—'}</b></div><div><small>₹ / கி.மீ</small><b>${s.cpk?r2(s.cpk):'—'}</b></div></div>
+ <div class="hint">பதிவுகள்: ${L.length} • கடைசி ரீடிங்: ${l?l.odo+' கி.மீ':'—'}</div></div>`}).join('')}
+function quick(n){const e=new Date(),s=new Date();s.setDate(s.getDate()-n);const f=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ $('rFrom').value=n?f(s):'';$('rTo').value=n?f(e):'';renderReport()}
+function renderReport(){
+ const id=$('rv').value||S.vehicles[0].id,f=$('rFrom').value,t=$('rTo').value;
+ RL=enrich(id).filter(r=>(!f||r.date>=f)&&(!t||r.date<=t));const s=stats(RL);
+ const bars=RL.filter(r=>r.mil).slice(-10),mx=Math.max(1,...bars.map(r=>r.mil));
+ $('rep').innerHTML=`<div class="card"><h3 style="margin:0 0 4px">${vn(id)} — மைலேஜ் அறிக்கை</h3>
+ <div class="hint">${f?dmy(f):'ஆரம்பம்'} முதல் ${t?dmy(t):'இன்று'} வரை</div>
+ <div class="g3" style="margin:10px 0"><div><small>சராசரி மைலேஜ்</small><b>${s.avg?r2(s.avg):'—'}</b></div><div><small>சிறந்தது</small><b>${s.best?r2(s.best):'—'}</b></div><div><small>குறைவு</small><b>${s.worst?r2(s.worst):'—'}</b></div>
+ <div><small>மொத்த லிட்டர்</small><b>${r2(s.ltr)}</b></div><div><small>மொத்த செலவு</small><b>${fmt(s.amt)}</b></div><div><small>₹ / கி.மீ</small><b>${s.cpk?r2(s.cpk):'—'}</b></div></div>
+ ${bars.length?`<b style="font-size:13px">கடைசி ${bars.length} மைலேஜ்</b><div class="bars" style="margin-top:22px">${bars.map(r=>`<div style="height:${r.mil/mx*100}%"><span>${r2(r.mil)}</span></div>`).join('')}</div>`:''}
+ <div style="overflow-x:auto"><table><tr><th>தேதி/நேரம்</th><th>பங்க்</th><th class="n">ரீடிங்</th><th class="n">கி.மீ</th><th class="n">லிட்டர்</th><th class="n">₹</th><th class="n">மைலேஜ்</th></tr>
+ ${RL.map(r=>`<tr><td>${dmy(r.date)}<br>${t12(r.time)}</td><td>${esc(r.pump)}</td><td class="n">${r.odo}</td><td class="n">${r.km>0?r.km:''}</td><td class="n">${r.ltr}</td><td class="n">${fmt(r.amt)}</td><td class="n"><b>${r.mil?r2(r.mil):''}</b></td></tr>`).join('')||'<tr><td colspan=7>பதிவுகள் இல்லை</td></tr>'}</table></div></div>`}
+function waShare(){renderReport();const id=$('rv').value||S.vehicles[0].id,s=stats(RL);
+ const m=`*${vn(id)} — மைலேஜ் அறிக்கை*\n${$('rFrom').value||'ஆரம்பம்'} முதல் ${$('rTo').value||'இன்று'}\n\nசராசரி மைலேஜ்: ${s.avg?r2(s.avg):'-'} கி.மீ/லி\nமொத்த லிட்டர்: ${r2(s.ltr)}\nமொத்த செலவு: ₹${r2(s.amt)}\n₹/கி.மீ: ${s.cpk?r2(s.cpk):'-'}\n\n`+
+ RL.map(r=>`${dmy(r.date)} ${t12(r.time)} | ${r.pump} | ${r.odo} | ${r.ltr}லி | ₹${r.amt}${r.mil?' | '+r2(r.mil):''}`).join('\n');
+ window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank')}
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
+function csv(){const h='வாகனம்,தேதி,நேரம்,பங்க்,தொகை,லிட்டர்,விலை,ரீடிங்,கி.மீ,மைலேஜ்,குறிப்பு\n';let L=[];S.vehicles.forEach(v=>L=L.concat(enrich(v.id)));
+ dl('mileage_'+today()+'.csv','\ufeff'+h+L.map(r=>[vn(r.vid),r.date,r.time,r.pump,r.amt,r.ltr,r.rate,r.odo,r.km,r.mil?r2(r.mil):'',r.note].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
+function exportJ(){dl('mileage_backup_'+today()+'.json',JSON.stringify(S),'application/json')}
+function importJ(el){const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.recs||!d.vehicles)throw 0;
+ if(!confirm('தற்போதைய தரவு மாற்றப்படும். தொடரவா?'))return;S=d;persist();init();alert('Import முடிந்தது')}catch(e){alert('தவறான கோப்பு')}};rd.readAsText(f);el.value=''}
+function vedit(){$('vedit').innerHTML=S.vehicles.map((v,i)=>`<div class="row" style="margin-top:8px"><select id="vi${i}" style="max-width:70px">${ICONS.map(c=>`<option${c==v.ic?' selected':''}>${c}</option>`).join('')}</select><input id="vn${i}" value="${esc(v.name)}" style="flex:3"></div>`).join('')}
+function saveVeh(){S.vehicles.forEach((v,i)=>{v.ic=$('vi'+i).value;v.name=$('vn'+i).value.trim()||v.name});persist();init();alert('சேமிக்கப்பட்டது')}
+
+function setSync(t){$('sync').textContent=t}
+function saveUrl(){S.url=$('gas').value.trim();persist();setSync('URL சேமிக்கப்பட்டது')}
+function autoPush(){if(!S.url)return;clearTimeout(syncT);syncT=setTimeout(pushNow,1500)}
+async function pushNow(){if(!S.url){alert('முதலில் URL சேமிக்கவும்');return}setSync('⏳ அனுப்புகிறது...');
+ try{const r=await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',vehicles:S.vehicles,recs:S.recs})});
+ const j=await r.json();setSync(j.ok?'✅ ஒத்திசைந்தது '+new Date().toLocaleTimeString('ta-IN'):'⚠ பிழை')}catch(e){setSync('⚠ இணையம்/URL சரிபார்க்கவும்')}}
+async function pullNow(){if(!S.url){alert('முதலில் URL சேமிக்கவும்');return}if(!confirm('Sheet தரவு இந்த மொபைலில் மாற்றப்படும். தொடரவா?'))return;setSync('⏳ பெறுகிறது...');
+ try{const r=await fetch(S.url);const j=await r.json();if(j.ok){if(j.vehicles&&j.vehicles.length)S.vehicles=j.vehicles;S.recs=j.recs;persist();init();setSync('✅ பெறப்பட்டது')}else setSync('⚠ பிழை')}catch(e){setSync('⚠ இணையம்/URL சரிபார்க்கவும்')}}
+
+function init(){if(!S.url){S.url='https://script.google.com/macros/s/AKfycbxgw0hxZpU63MfcW5ucFStYM-UYG_5LeS1xNvRnGgAAKLzmDjhqNEnL17W8vBoIOBIZyQ/exec';persist()}if(!S.vehicles.find(v=>v.id==cur))cur=S.lastV&&S.vehicles.find(v=>v.id==S.lastV)?S.lastV:S.vehicles[0].id;
+ $('rv').innerHTML=S.vehicles.map(v=>`<option value="${v.id}">${v.ic} ${esc(v.name)}</option>`).join('');
+ $('gas').value=S.url||'';vedit();resetForm();renderVsum();setSync(S.url?'☁ ஒத்திசைவு தயார்':'உள்ளூர் சேமிப்பு')}
+init();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
